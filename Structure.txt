@@ -1,0 +1,704 @@
+﻿
+ public  class CClass
+    {
+        public double x { get; set; }
+        public double y { get; set; }
+        public double L { get; set; }
+        public double e { get; set; }
+        public static List<System.Windows.Shapes.Path> Lpath { get; } = new();
+        public  Canvas can;
+
+        /Constructeur/
+        public CCurceur(Canvas can, double X, double Y)
+        {
+            
+        public static  void DoCurceur(Canvas canPlanche, double x, double y)
+        {
+          
+        public static System.Windows.Shapes.Path LineH(double x, double y, double L)
+        {
+           
+        public System.Windows.Shapes.Path LineV(double x, double y, double L)
+        {
+           
+MainWindow
+using JmBPULZTRONIC.Utils;
+
+namespace JmBPULZTRONIC
+{
+    /// <summary>
+    /// Logique d'interaction pour FenEdition.xaml
+    /// </summary>
+    public partial class FenEdition : Window
+    {
+        // Transform______________________________________________________________________________________
+        private TransformGroup tg = new();
+        private ScaleTransform scale = new(1, 1);
+        private RotateTransform rotate = new(0);
+        private TranslateTransform translate = new(0, 0);
+
+
+        private Point lastMousePos;
+        private bool isPanning = false;
+        public double Zoom = 1;
+
+        //public GraphicComponent.compos = new();
+        public string nomMontage = "Montage1";
+
+        GraphicConnexions connex = new GraphicConnexions("H46", 0, 0);
+
+        //List<GraphicConnexions> LConnexions = [];
+
+        //
+        private readonly Line verticalLine;  //réticule
+        private readonly Line horizontalLine;
+        private readonly Line CHLine;        //Curceur PlancheCanvas
+        private readonly Line CVLine;
+        private readonly object fillPath;
+
+        //private Canvas canRulerH;
+        //private Canvas canRulerV;
+
+
+        public FenEdition()
+        {
+            InitializeComponent();
+
+           
+
+            // Ajouter les transforms au Canvas
+            tg.Children.Add(scale);
+            tg.Children.Add(rotate);
+            tg.Children.Add(translate);
+            canPlanche.RenderTransform = tg;
+
+            this.Title = $"Édition de {nomMontage}";
+
+            //Reticule Curceur
+            verticalLine = new Line { Stroke = Brushes.Red, StrokeThickness = 2 };
+            canRulerH.Children.Add(verticalLine);
+
+            horizontalLine = new Line { Stroke = Brushes.Red, StrokeThickness = 2 };
+            canRulerV.Children.Add(horizontalLine);
+
+            CHLine = new Line { Stroke = Brushes.Red, StrokeThickness = 1 };
+            CVLine = new Line { Stroke = Brushes.Red, StrokeThickness = 1 };
+
+            canPlanche.Children.Add(CVLine);
+            canPlanche.Children.Add(CHLine);
+
+
+            DrawRulerH();
+            DrawRulerV();
+            Planche16();
+            IniStrucConnexions();
+            IniResistance(100, 200);
+
+        }
+
+       
+
+        // 🔍 Zoom molette
+        private void PlancheCanvas_MouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            Point mousePos = e.GetPosition(this);       // PlancheCanvas);
+            Zoom = e.Delta > 0 ? 1.1 : 0.9;
+
+            scale.CenterX = mousePos.X;
+            scale.CenterY = mousePos.Y;
+
+            scale.ScaleY *= Zoom;
+            scale.ScaleX *= Zoom;
+
+            ZoomTex.Text = $"Zoom= {scale.ScaleY:F1}";
+        }
+
+        // ✋ Début du pan
+        private void PlancheCanvas_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.MiddleButton == MouseButtonState.Pressed) // clic molette pour pan
+            {
+                isPanning = true;
+                lastMousePos = e.GetPosition(this);
+                PlancheCanvas.CaptureMouse();
+            }
+        }
+
+        // ✋ Fin du pan
+        private void PlancheCanvas_MouseUp(object sender, MouseButtonEventArgs e)
+        {
+            isPanning = false;
+            PlancheCanvas.ReleaseMouseCapture();
+        }
+
+        // ✋ Déplacement
+        private void PlancheCanvas_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (isPanning)
+            {
+                Point currentPos2 = e.GetPosition(this);
+                Vector delta = currentPos2 - lastMousePos;
+
+                translate.X += delta.X;
+                translate.Y += delta.Y;
+
+                lastMousePos = currentPos2;
+            }
+            Point currentPos = e.GetPosition(canPlanche); //this);
+            StatusTex.Text = $"X={(currentPos.X):F1} mm, Y={(currentPos.Y):F1}   ";
+
+        }
+
+        // 🔄 Rotation avec touche R
+        private void Rotation(object sender, KeyEventArgs e)
+        {
+            //if (e.Key == Key.R)
+            //{
+            rotate.Angle += 180; // rotation de 15°
+            //}
+        }
+
+         
+        private void DrawRulerH()
+        {
+            double k = Conversion.mtd(176);
+
+            Rectangle rr = new Rectangle
+            {
+                Width = k,
+                Height = double.Parse("20"),
+                Stroke = Brushes.Black,
+                StrokeThickness = 1
+            };
+            Canvas.SetLeft(rr, 0);
+            Canvas.SetTop(rr, 0);
+
+            canRulerH.Children.Add(rr);
+
+
+            // Graduations 
+            for (int i = 0; i <= 21; i++)
+            {
+                double x = i * 8;
+
+                Line tick = new()
+                {
+                    X1 = x, //MmToDip(x),
+                    Y1 = 0,
+                    X2 = x,     //MmToDip(x),
+                    Y2 = 20,        //(i % 5 == 0) ? 20 : 15,
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 1
+                };
+
+                Canvas.SetLeft(tick, 0);
+                Canvas.SetTop(tick, 0);
+
+                canRulerH.Children.Add(tick);
+
+                TextBlock label = new TextBlock
+                {
+                    Text = ((char)('A' + i)).ToString(),
+                    FontSize = 12,
+                    FontWeight = FontWeights.Bold,
+                };
+                Canvas.SetLeft(label, tick.X1 + 8);
+                Canvas.SetTop(label, 3);
+                canRulerH.Children.Add(label);
+            }
+
+        }
+        private void DrawRulerV()
+        {
+            double k = Conversion.mtd(22 * 8);
+
+
+            Rectangle rr = new Rectangle
+            {
+                Width = double.Parse("20"),
+                Height = k,
+                Stroke = Brushes.Black,
+                StrokeThickness = 1
+            };
+            Canvas.SetLeft(rr, 0);
+            Canvas.SetTop(rr, 0);
+
+            canRulerV.Children.Add(rr);
+            // Graduations
+            for (int i = 0; i <= 21; i++)
+            {
+                double Y = Conversion.mtd(i * 8);
+
+                Line tick = new()
+                {
+                    X1 = 0,
+                    Y1 = Y,
+                    X2 = 20,
+                    Y2 = Y,
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 2
+                };
+
+                Canvas.SetLeft(tick, 0);
+                Canvas.SetTop(tick, 0);
+
+                canRulerV.Children.Add(tick);
+                //MessageBox.Show("K: {k}");   //MessageBox.Show($"NomMontage enregistré : {nom}");
+
+                TextBlock label = new()
+                {
+                    Text = (i + 1).ToString(),
+                    FontSize = 12,
+                    FontWeight = FontWeights.Bold
+                };
+                Canvas.SetLeft(label, 3);
+                Canvas.SetTop(label, tick.Y1 + 2);
+                canRulerV.Children.Add(label);
+            }
+        }
+
+
+
+
+
+
+
+
+        public class GraphicConnexions
+        {
+
+            public string Typ { get; }
+            public double X { get; }
+            public double Y { get; }
+
+            public System.Windows.Shapes.Path FillPath { get; private set; }
+            public Brush fillBrush = Brushes.Beige;
+            List<GraphicConnexions> LConnexions = [];
+            private readonly IInputElement canPlanche;
+
+            private static string F(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+            //private static double onemm = 3.60;
+
+            public GraphicConnexions(string typ, double xDip, double yDip)
+            {
+                Typ = typ;
+                X = xDip;
+                Y = yDip;
+            }
+
+
+            Planche16
+            public void Planche16()
+            {
+                double x = 0;
+                double y = 0;
+                for (int j = 0; j < 5; j++)
+                {
+                    int i;
+                    x = 0;
+                    for (i = 0; i < 5; i++)
+                    {
+                        DrawPlanche(x, y);
+                        x = 175 * i;
+                        x = Conversion.mtd(x);
+                    }
+
+                    x = 704 * i;
+                    x = MmToDip(x);
+                    y = 175 * j;
+                    y = Conversion.mtd(y);
+                }
+            }
+            IniStrucConnexions
+            public void IniStrucConnexions()
+            {
+                double X = Conversion.mtd(1.0);
+                double Y = Conversion.mtd(1.0);
+
+                LConnexions.Add(new GraphicConnexions("V173", X, Y));
+
+                X = Conversion.mtd(56.5);
+                Y = Conversion.mtd(8.5);
+                LConnexions.Add(new GraphicConnexions("V158", X, Y));
+
+                X = Conversion.mtd(112);
+                Y = Conversion.mtd(8.0);
+                LConnexions.Add(new GraphicConnexions("V158", X, Y));
+
+                Y = Conversion.mtd(1);
+                X = Conversion.mtd(168);
+                LConnexions.Add(new GraphicConnexions("V173", X, Y));
+
+                X = Conversion.mtd(8);
+                Y = Conversion.mtd(1);
+                LConnexions.Add(new GraphicConnexions("H158", X, Y));
+
+                Y = Conversion.mtd(168);
+                X = Conversion.mtd(8);
+                LConnexions.Add(new GraphicConnexions("H158", X, Y));
+
+                X = Conversion.mtd(8.5);
+                Y = Conversion.mtd(8.5);
+
+                for (int i = 0; i < 3; i++)
+                {
+                    Ini46(X, Y);
+
+                    if (i == 0)
+                    {
+                        X = Conversion.mtd(64);
+                    }
+                    else if (i == 1)
+                    {
+                        X = Conversion.mtd(120);
+                    }
+                    Y = Conversion.mtd(8.5);
+
+                }
+                foreach (var Connex in LConnexions)
+                {
+                    Connex.IniConnexion();
+                    Connex.AddToCanvas(canPlanche);
+
+
+                    CheckFillPath(Connex);
+
+                }
+            }
+            public void Ini46(double x, double y)
+            {
+                double y8 = Conversion.mtd(8.0);
+                for (int j = 0; j < 20; j++)
+                {
+                    LConnexions.Add(new GraphicConnexions("H46", x, y));
+                    y = y + y8;
+                }
+                ;
+            }
+
+            private void CheckFillPath(GraphicConnexions co)
+            {
+                if (co.FillPath == null)
+                    MessageBox.Show($"FillPath est null pour Typ={co.Typ}{co.X}");
+            }
+            DrawPlanche
+            private void DrawPlanche(double x, double y)
+            {
+                x = MmToDip(x);    
+                y = MmToDip(y);
+                Rectangle rr = new Rectangle
+                {
+                    Width = Conversion.mtd(176),    
+                    Height = Conversion.mtd(176),
+
+                    Stroke = Brushes.Black,
+                    Fill = Brushes.BlueViolet,
+                    StrokeThickness = 2
+                };
+                Canvas.SetLeft(rr, x);
+                Canvas.SetTop(rr, y);
+
+                PlancheCanvas.Children.Add(rr);
+            }
+            RulerH
+                        private void DrawRulerH()
+            {
+                double k = Conversion.mtd(176);
+
+                Rectangle rr = new Rectangle
+                {
+                    Width = k,
+                    Height = double.Parse("20"),
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 1
+                };
+                Canvas.SetLeft(rr, 0);
+                Canvas.SetTop(rr, 0);
+
+               FenEdition.canRulerH.Children.Add(rr);
+
+
+                // Graduations 
+                for (int i = 0; i <= 21; i++)
+                {
+                    double x = i * 8;
+
+                    Line tick = new()
+                    {
+                        X1 = x, //MmToDip(x),
+                        Y1 = 0,
+                        X2 = x,     //MmToDip(x),
+                        Y2 = 20,        //(i % 5 == 0) ? 20 : 15,
+                        Stroke = Brushes.Black,
+                        StrokeThickness = 1
+                    };
+
+                    Canvas.SetLeft(tick, 0);
+                    Canvas.SetTop(tick, 0);
+
+                    RulerCanvasH.Children.Add(tick);
+
+                    TextBlock label = new TextBlock
+                    {
+                        Text = ((char)('A' + i)).ToString(),
+                        FontSize = 12,
+                        FontWeight = FontWeights.Bold,
+                    };
+                    Canvas.SetLeft(label, tick.X1 + 8);
+                    Canvas.SetTop(label, 3);
+                    RulerCanvasH.Children.Add(label);
+                }
+
+            }
+            RulerV
+            private void DrawRulerV()
+            {
+                double k = Conversion.mtd(22 * 8);
+
+
+                Rectangle rr = new Rectangle
+                {
+                    Width = double.Parse("20"),
+                    Height = k,
+                    Stroke = Brushes.Black,
+                    StrokeThickness = 1
+                };
+                Canvas.SetLeft(rr, 0);
+                Canvas.SetTop(rr, 0);
+
+                RulerCanvasV.Children.Add(rr);
+                // Graduations
+                for (int i = 0; i <= 21; i++)
+                {
+                    double Y = Conversion.mtd(i * 8);
+
+                    Line tick = new()
+                    {
+                        X1 = 0,
+                        Y1 = Y,
+                        X2 = 20,
+                        Y2 = Y,
+                        Stroke = Brushes.Black,
+                        StrokeThickness = 2
+                    };
+
+                    Canvas.SetLeft(tick, 0);
+                    Canvas.SetTop(tick, 0);
+
+                    RulerCanvasV.Children.Add(tick);
+                    //MessageBox.Show("K: {k}");   //MessageBox.Show($"NomMontage enregistré : {nom}");
+
+                    TextBlock label = new()
+                    {
+                        Text = (i + 1).ToString(),
+                        FontSize = 12,
+                        FontWeight = FontWeights.Bold
+                    };
+                    Canvas.SetLeft(label, 3);
+                    Canvas.SetTop(label, tick.Y1 + 2);
+                    canRulerV.Children.Add(label);
+                }
+            }
+
+            MousseMove
+ private void Planche_MouseMove(object sender, MouseEventArgs e)
+            {
+                / Récupérer la position relative à ton Canvas
+                Point pos = e.GetPosition(canPlanche);
+
+                double mmX = Conversion.dtm(pos.X);
+                double mmY = Conversion.dtm(pos.Y);
+
+                /PlancheCanvas.X= mmX;
+
+                StatusTex.Text = $"X={mmX:F1} mm, Y={mmY:F1} mm";
+
+                / Réticule Ligne verticale
+                verticalLine.X1 = pos.X;
+                verticalLine.Y1 = 0;
+                verticalLine.X2 = pos.X;
+                verticalLine.Y2 = RulerCanvasH.ActualHeight;
+
+                / Réticule Ligne horizontale
+                horizontalLine.X1 = 0;
+                horizontalLine.Y1 = pos.Y;
+                horizontalLine.X2 = RulerCanvasV.ActualWidth;
+                horizontalLine.Y2 = pos.Y;
+
+                / Curceur Ligne verticale
+                CVLine.X1 = pos.X;
+                CVLine.Y1 = pos.Y - 20;
+                CVLine.X2 = pos.X;
+                CVLine.Y2 = pos.Y + 20;
+
+                / Curceur Ligne horizontale
+                CHLine.X1 = pos.X - 20;
+                CHLine.Y1 = pos.Y;
+                CHLine.X2 = pos.X + 20;
+                CHLine.Y2 = pos.Y;
+                
+                / Détection souris
+
+                GeneralTransform xx;
+
+
+                object? fillPath = null;
+                xx = TransformToVisual(can);
+                Point relativePos = xx.Inverse.Transform(pos);
+
+                if (fillPath.RenderedGeometry.FillContains(relativePos))
+                {
+                    MessageBox.Show("ok");
+                }
+            RetourAcceuill
+private void RetAcceuil(object sender, RoutedEventArgs e)
+            {
+                this.Owner.Show();  // réaffiche Accueil
+                this.Close();
+            }
+
+
+             / Classe ItemFichier représentant un élément de fichier ou dossier
+             public class ItemFichier
+    {
+        public string Nom { get; set; }
+        public string Chemin { get; set; }
+        public string Icône { get; set; } = "📄";
+        public Brush Couleur { get; set; } = Brushes.Red;
+        public List<ItemFichier> Enfants { get; set; } = new();
+        public bool EstDossier => Directory.Exists(Chemin);
+    }
+
+             / Classe principale du projet
+                      public class ProjetPulz
+            {
+                public CMontage Montage { get; set; } = new();
+                public CAuteur Auteur { get; set; } = new();
+                public CComposant Composant { get; set; } = new();
+                //public CPlatine Platine { get; set; } = new();
+            }
+
+            / Gestionnaire JSON générique
+            public static class JsonManager<T> where T : new()
+            {
+                public static void Sauvegarder(T objet, string chemin)
+                {
+                    var options = new JsonSerializerOptions { WriteIndented = true };
+                    try
+                    {
+                        string json = JsonSerializer.Serialize(objet, options);
+                        File.WriteAllText(chemin, json);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Erreur de sérialisation : {ex.Message}");
+                    }
+                }
+
+            / Charger un objet depuis un fichier JSON
+                         public static T Charger(string chemin)
+                    {
+                        if (!File.Exists(chemin)) return new T();
+                        string json = File.ReadAllText(chemin);
+                        return JsonSerializer.Deserialize<T>(json);
+                    }
+
+    public  class CCurceur
+    {
+        public double x { get; set; }
+        public double y { get; set; }
+        public double L { get; set; }
+        public double e { get; set; }
+        // Correction IDE0028 : Initialisation simplifiée de la collection
+        public static List<System.Windows.Shapes.Path> Lpath { get; } = new();
+        public  Canvas can; //= new();
+
+        public CCurceur(Canvas can, double X, double Y)
+        {
+            x = X;
+            y = Y;
+            DoCurceur(can, X, Y);
+        }
+
+        public static  void DoCurceur(Canvas canPlanche, double x, double y)
+        {
+            x = x - 10;
+            L = 20;
+            e = 1;
+            var pathCurH = LineH(x, y, L);
+            
+            can.Children.Add(pathCurH);
+
+            x = x - 10;
+            y = y - 10;
+            var pathCurV = LineV(x, y, L);
+           
+            can.Children.Add(pathCurH);
+
+            canPlanche.Children.Add(can);
+        }
+
+        public static System.Windows.Shapes.Path LineH(double x, double y, double L)
+        {
+            LineGeometry myLine = new()
+            {
+                StartPoint = new Point(x, y),
+                EndPoint = new Point(x + L, y)
+            };
+            
+            System.Windows.Shapes.Path p = new()
+            {
+                Stroke = Brushes.Black,
+                StrokeThickness = 1,
+                Data = myLine
+            };
+            return p;
+        }
+
+        public System.Windows.Shapes.Path LineV(double x, double y, double L)
+        {
+            LineGeometry myLine = new()
+            {
+                StartPoint = new Point(x, y),
+                EndPoint = new Point(x, y + L)
+            };
+
+            System.Windows.Shapes.Path p = new()
+            {
+                Stroke = Brushes.Black,
+                Fill = Brushes.Beige,
+                StrokeThickness = e,
+                Data = myLine
+            };
+            return p;
+        }
+            Conversion
+            public static class Conversion
+            {
+                public static double mtd(double mm)
+                {
+                    return mm * 96 / 25.4; //mtd = 96 / 25.4
+                }
+                //1 mm = 96/25.4 
+                public static double dtm(double dpi)
+                {
+                    return dpi * 25.4 / 96;
+                }
+            }
+
+     
+    }
+}
+id
+x
+y
+o
+nom
+valeur
+listeValeurs[]
+listeUnités[]
+
+unité
+tolerance
+numPlanche
+chaineGraphique

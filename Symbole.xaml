@@ -1,0 +1,54 @@
+﻿<Window x:Class="WpfApprentissage.Symbole"
+		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:local="clr-namespace:WpfApprentissage"
+		mc:Ignorable="d"
+		Title="Symbole"
+		Height="450"
+		Width="800">
+	<Grid Background="#FFDEE1D0">
+		<StackPanel Orientation="Horizontal"
+					HorizontalAlignment="Center"
+					VerticalAlignment="Top"
+					Margin="0,20,0,0">
+			<TextBlock Text="Exemple de symboles : "
+					   FontSize="24"
+					   VerticalAlignment="Center" />
+			<TextBlock Text="&#xE001;"
+					   FontFamily="Segoe MDL2 Assets"
+					   FontSize="36"
+					   Margin="10,0,0,0"
+					   VerticalAlignment="Center" />
+			<TextBlock Text="&#xE002;"
+					   FontFamily="Segoe MDL2 Assets"
+					   FontSize="36"
+					   Margin="10,0,0,0"
+					   VerticalAlignment="Center" />
+			<TextBlock Text="&#xE003;"
+					   FontFamily="Segoe MDL2 Assets"
+					   FontSize="36"
+					   Margin="10,0,0,0"
+					   VerticalAlignment="Center" />
+			<TextBlock Text="&#xE004;"
+					   FontFamily="Segoe MDL2 Assets"
+					   FontSize="36"
+					   Margin="10,0,0,0"
+					   VerticalAlignment="Center" />
+			<Button Content="&#xE005;"
+					FontFamily="Segoe MDL2 Assets"
+					FontSize="48"
+					Width="100"
+					Height="100"
+					Click="RetAcceuil" />
+			<Button Content="&#xE006;"
+					FontFamily="Segoe MDL2 Assets"
+					FontSize="48"
+					Width="100"
+					Height="100"
+					Margin="0,120,0,0" />
+		</StackPanel>
+
+	</Grid>
+</Window>

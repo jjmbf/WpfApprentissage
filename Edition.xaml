@@ -1,0 +1,162 @@
+﻿<Window x:Class="WpfApprentissage.Edition"
+		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+		xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+		xmlns:local="clr-namespace:WpfApprentissage"
+		mc:Ignorable="d"
+		Title="Edition"
+		Height="450"
+		Width="800"
+		WindowState="Maximized">
+
+	<Window.Resources>
+		<Color x:Key="SolidColorBrushColor1">#FFDFB28B</Color>
+	</Window.Resources>
+	<!-- Window MouseWheel="Window_MouseWheel" GRILLE ///////////////////////////////////////////////////////////////////  -->
+	<Grid Background="#FFE9DBC0"
+		  ShowGridLines="True"
+		  UseLayoutRounding="True">
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="30" />
+			<ColumnDefinition Width="380" />
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="100" />
+		</Grid.ColumnDefinitions>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="30" />
+			<RowDefinition Height="380" />
+			<RowDefinition Height="*" />
+			<RowDefinition Height="30" />
+		</Grid.RowDefinitions>
+
+		<Grid MouseDown="Grid_MouseDown"
+			  MouseMove="Grid_MouseMove"
+			  MouseUp="Grid_MouseUp"
+			  MouseWheel="Window_MouseWheel">
+
+			<Grid.RenderTransform>
+				<TransformGroup>
+					<ScaleTransform x:Name="zoomTransform"
+									ScaleX="1"
+									ScaleY="1" />
+					<TranslateTransform x:Name="panTransform"
+										X="0"
+										Y="0" />
+					<RotateTransform x:Name="rotateTransform"
+									 Angle="0" />
+				</TransformGroup>
+			</Grid.RenderTransform>
+
+			<Canvas x:Name="canPlanche"
+					Grid.Row="1"
+					Grid.Column="1"
+					HorizontalAlignment="Left"
+					VerticalAlignment="Top"
+					Width="670"
+					Height="670"
+					Margin="0,0,0,0">
+				
+			</Canvas>
+		</Grid>
+		<Canvas x:Name="canRegleH1"
+				Grid.Row="0"
+				Grid.Column="1"
+				HorizontalAlignment="Left"
+				VerticalAlignment="Top"
+				Width="670"
+				Height="30"
+				Margin="0,0,0,0"
+				Background="Transparent">
+
+			<Canvas x:Name="canRegleH"
+					Grid.Row="0"
+					Grid.Column="1"
+					HorizontalAlignment="Left"
+					VerticalAlignment="Top"
+					Width="670"
+					Height="30"
+					Margin="0,0,0,0"
+					Background="Transparent">
+			</Canvas>
+			</Canvas>
+		<Canvas x:Name="canRegleV1"
+				Grid.Row="1"
+				Grid.Column="0"
+				HorizontalAlignment="Left"
+				VerticalAlignment="Top"
+				Width="30"
+				Height="670"
+				Margin="0,0,0,0"
+				Background="Transparent">
+			<Canvas x:Name="canRegleV"
+					Grid.Row="1"
+					Grid.Column="0"
+					HorizontalAlignment="Left"
+					VerticalAlignment="Top"
+					Width="30"
+					Height="670"
+					Margin="0,0,0,0"
+					Background="Transparent">
+			</Canvas>
+		</Canvas>
+
+		<!--  Stack panel V 0/0 span 3  -->
+		<StackPanel Orientation="Vertical"
+					Grid.Row="1"
+					Grid.Column="3"
+					Grid.RowSpan="3"
+					Margin="0,50,15,-130">
+			<Button Content="Retour accueil"
+					Width="100"
+					Height="30"
+					Margin="0,0,0,10"
+					Click="RetAcceuil" />
+			<Button Content="Zoom+"
+					Width="100"
+					Height="30"
+					Margin="0,0,0,10"
+					Click="ZoomPlus" />
+			<Button Content="Zoom-"
+					Width="100"
+					Height="30"
+					Margin="0,0,0,10"
+					Click="ZoomMoins" />
+
+		</StackPanel>
+				
+		<StackPanel Orientation="Horizontal"
+					Grid.Row="3"
+					Grid.Column="0"
+					Grid.ColumnSpan="3"
+					HorizontalAlignment="Left"
+					Margin="72,0,0,15"
+					Background="#FF7FF56D"
+					Width="1804"
+					Height="21"
+					VerticalAlignment="Center">
+			<TextBlock x:Name ="txtCoors" 
+					   Text="X:0.0  Y:0.0"
+					   FontSize="20"
+					   VerticalAlignment="Center"
+					   FontWeight="Bold"
+					   FontFamily="Arial Black"
+					   HorizontalAlignment="Left" /> 
+			<TextBlock x:Name="txtZoom"
+					   Text="Zoom:100%"
+					   FontSize="20"
+					   VerticalAlignment="Center"
+					   FontFamily="Arial Black"
+					   FontWeight="Bold"
+					   Margin="15,0,0,0" />
+			<TextBlock x:Name="txtRotation"
+					   Text="Rotation: 0°"
+					   FontSize="20"
+					   VerticalAlignment="Center"
+					   FontFamily="Arial Black"
+					   FontWeight="Bold"
+					   Margin="15,0,0,0" />
+			
+		</StackPanel>
+	</Grid>
+</Window>

@@ -1,0 +1,16 @@
+﻿<Application x:Class="WpfApprentissage.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:WpfApprentissage"
+    StartupUri="MainWindow.xaml">
+	
+	<Application.Resources>
+		<Color x:Key="CouleurConnexion">#44AAAA33</Color>
+		<SolidColorBrush x:Key="PinceauConnexion"
+						 Color="{StaticResource CouleurConnexion}" />
+		
+		<Color x:Key="CoulFondCompo">#5FC6BDBD</Color>
+		<SolidColorBrush x:Key="P_CFC"
+						 Color="{StaticResource CoulFondCompo}" />
+
+	</Application.Resources>
+
+</Application>
